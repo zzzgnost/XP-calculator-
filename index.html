@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XP Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #7c3fbf;
+    --purple-dark: #5a2d8f;
+    --gold: #f5c842;
+    --gold-light: #fef3c7;
+    --gold-mid: #fde68a;
+    --cream: #fffbeb;
+    --text: #3b2800;
+    --row-odd: #fef9e7;
+    --row-even: #fdf3c0;
+    --border: #e8c840;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: var(--purple);
+    background-image:
+      radial-gradient(ellipse at 20% 50%, #9d5fd4 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, #4a1a7a 0%, transparent 50%);
+    font-family: 'Nunito', sans-serif;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  h1 {
+    font-family: 'Bangers', cursive;
+    font-size: 2.8rem;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 3px 3px 0 #3b1a00, 0 0 20px rgba(245,200,66,0.4);
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: #d9b8ff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    background: var(--cream);
+    border-radius: 18px;
+    border: 3px solid var(--gold);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.8);
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 20px;
+    margin-bottom: 22px;
+  }
+
+  .card-title {
+    font-family: 'Bangers', cursive;
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+    color: var(--purple-dark);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed var(--border);
+  }
+
+  /* --- Input rows --- */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  label {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--purple-dark);
+    min-width: 110px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="number"], select {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--gold-light);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="number"]:focus, select:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(124,63,191,0.15);
+  }
+
+  /* --- Buttons --- */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Bangers', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  button:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    color: var(--gold);
+    box-shadow: 0 4px 12px rgba(90,45,143,0.4);
+  }
+  .btn-secondary {
+    background: var(--gold-mid);
+    color: var(--purple-dark);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  /* --- Result panel --- */
+  .result-panel {
+    display: none;
+    background: linear-gradient(135deg, var(--gold-light), #fff8d6);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-top: 16px;
+  }
+  .result-panel.show { display: block; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .result-item {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    text-align: center;
+  }
+  .result-item.full { grid-column: 1 / -1; }
+  .result-item.highlight {
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    border-color: var(--purple-dark);
+  }
+
+  .result-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #888;
+    margin-bottom: 4px;
+  }
+  .result-item.highlight .result-label { color: #d9b8ff; }
+
+  .result-value {
+    font-family: 'Bangers', cursive;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--purple-dark);
+  }
+  .result-item.highlight .result-value {
+    color: var(--gold);
+    font-size: 1.8rem;
+    text-shadow: 1px 1px 0 #3b1a00;
+  }
+
+  .xp-bar-wrap {
+    margin-top: 14px;
+    background: var(--gold-mid);
+    border-radius: 99px;
+    height: 18px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    position: relative;
+  }
+  .xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), #a855f7);
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(.22,1,.36,1);
+    position: relative;
+  }
+  .xp-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 8px; right: 8px;
+    height: 5px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 99px;
+  }
+  .xp-bar-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--purple-dark);
+    text-align: center;
+    margin-top: 5px;
+  }
+
+  /* --- Table section --- */
+  .table-wrap {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .toggle-table {
+    background: none;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    color: #d9b8ff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    cursor: pointer;
+    flex: none;
+    letter-spacing: 0;
+    box-shadow: none;
+    transition: background 0.2s;
+  }
+  .toggle-table:hover { background: rgba(255,255,255,0.1); }
+
+  .table-title {
+    font-family: 'Bangers', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-shadow: 1px 1px 0 #3b1a00;
+  }
+
+  .table-container {
+    display: none;
+    background: var(--cream);
+    border-radius: 16px;
+    border: 3px solid var(--gold);
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .table-container.show { display: block; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    background: var(--gold);
+    position: sticky;
+    top: 0;
+  }
+  thead th {
+    font-family: 'Bangers', cursive;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    padding: 12px 8px;
+    color: var(--text);
+    text-align: center;
+  }
+
+  tbody tr:nth-child(odd)  td { background: var(--row-odd); }
+  tbody tr:nth-child(even) td { background: var(--row-even); }
+  tbody tr.active-row td {
+    background: linear-gradient(90deg, rgba(124,63,191,0.15), rgba(124,63,191,0.08)) !important;
+    font-weight: 800;
+    color: var(--purple-dark);
+  }
+
+  td {
+    text-align: center;
+    padding: 7px 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .error {
+    background: #fde8e8;
+    border: 2px solid #f87171;
+    border-radius: 10px;
+    color: #b91c1c;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    margin-top: 12px;
+    display: none;
+  }
+  .error.show { display: block; }
+</style>
+</head>
+<body>
+
+<h1>⚔️ XP CALCULATOR</h1>
+<p class="subtitle">Levels 1 – 100 · Exact Table Values</p>
+
+<!-- Calculator Card -->
+<div class="card">
+  <div class="card-title">🎯 Calculate XP</div>
+
+  <div class="input-group">
+    <div class="input-row">
+      <label>From Level</label>
+      <input type="number" id="fromLevel" min="1" max="100" value="1" placeholder="e.g. 1">
+    </div>
+    <div class="input-row">
+      <label>To Level</label>
+      <input type="number" id="toLevel" min="1" max="100" value="10" placeholder="e.g. 10">
+    </div>
+    <div class="input-row">
+      <label>Current XP</label>
+      <input type="number" id="currentXP" min="0" value="0" placeholder="Your current XP">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="calculate()">CALCULATE</button>
+    <button class="btn-secondary" onclick="reset()">RESET</button>
+  </div>
+
+  <div class="error" id="errorMsg"></div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="result-label">From Level XP</div>
+        <div class="result-value" id="r-fromXP">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">To Level XP</div>
+        <div class="result-value" id="r-toXP">—</div>
+      </div>
+      <div class="result-item highlight full">
+        <div class="result-label">XP Needed</div>
+        <div class="result-value" id="r-needed">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">Your XP</div>
+        <div class="result-value" id="r-currentXP">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label">XP Remaining</div>
+        <div class="result-value" id="r-remaining">—</div>
+      </div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-fill" id="xpBar" style="width:0%"></div>
+    </div>
+    <div class="xp-bar-label" id="xpBarLabel">0% complete</div>
+  </div>
+</div>
+
+<!-- Table Toggle -->
+<div class="table-wrap">
+  <div class="table-header">
+    <span class="table-title">📊 FULL XP TABLE</span>
+    <button class="toggle-table" onclick="toggleTable()">SHOW TABLE</button>
+  </div>
+  <div class="table-container" id="tableContainer">
+    <table>
+      <thead>
+        <tr>
+          <th>LEVEL</th><th>XP REQUIRED</th><th>LEVEL</th><th>XP REQUIRED</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const XP = [
+  0,       // index 0 unused
+  1,13,25,44,82,136,209,305,427,577,
+  758,973,1227,1521,1859,2244,2679,3167,3709,4308,
+  4968,5691,6480,7338,8267,9270,10350,11511,12756,14089,
+  15512,17031,18648,20367,22191,24124,26169,28331,30612,33018,
+  35550,38214,41013,43950,47031,50259,53637,57171,60864,64722,
+  68748,72948,77328,81891,86643,91590,96735,102084,107640,113406,
+  119391,125595,132024,138681,145569,152691,160050,167649,175491,183579,
+  191916,200505,209349,218451,227814,237441,247335,257499,267936,278649,
+  289641,300915,312474,324321,336459,348891,361620,374649,387981,401619,
+  415566,429825,444399,459291,474507,490041,505905,522099,538626,555489
+];
+
+function fmt(n) { return n.toLocaleString(); }
+
+function calculate() {
+  const from = parseInt(document.getElementById('fromLevel').value);
+  const to   = parseInt(document.getElementById('toLevel').value);
+  const cur  = parseInt(document.getElementById('currentXP').value) || 0;
+  const err  = document.getElementById('errorMsg');
+  const panel = document.getElementById('resultPanel');
+
+  err.classList.remove('show');
+  panel.classList.remove('show');
+
+  if (isNaN(from) || isNaN(to) || from < 1 || to > 100 || from > 100) {
+    err.textContent = '⚠️ Levels must be between 1 and 100.';
+    err.classList.add('show'); return;
+  }
+  if (from >= to) {
+    err.textContent = '⚠️ "To Level" must be higher than "From Level".';
+    err.classList.add('show'); return;
+  }
+
+  const fromXP   = XP[from];
+  const toXP     = XP[to];
+  const needed   = toXP - fromXP;
+  const progress = Math.max(0, cur - fromXP);
+  const remaining = Math.max(0, needed - progress);
+  const pct = needed > 0 ? Math.min(100, Math.round((progress / needed) * 100)) : 100;
+
+  document.getElementById('r-fromXP').textContent    = fmt(fromXP);
+  document.getElementById('r-toXP').textContent      = fmt(toXP);
+  document.getElementById('r-needed').textContent    = fmt(needed) + ' XP';
+  document.getElementById('r-currentXP').textContent = fmt(cur);
+  document.getElementById('r-remaining').textContent = fmt(remaining) + ' XP';
+  document.getElementById('xpBarLabel').textContent  = pct + '% complete';
+
+  panel.classList.add('show');
+
+  // animate bar
+  setTimeout(() => {
+    document.getElementById('xpBar').style.width = pct + '%';
+  }, 50);
+
+  // highlight rows in table
+  document.querySelectorAll('tr.active-row').forEach(r => r.classList.remove('active-row'));
+  ['row-' + from, 'row-' + to].forEach(id => {
+    const row = document.getElementById(id);
+    if (row) row.classList.add('active-row');
+  });
+}
+
+function reset() {
+  document.getElementById('fromLevel').value = 1;
+  document.getElementById('toLevel').value   = 10;
+  document.getElementById('currentXP').value = 0;
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('errorMsg').classList.remove('show');
+  document.getElementById('xpBar').style.width = '0%';
+  document.querySelectorAll('tr.active-row').forEach(r => r.classList.remove('active-row'));
+}
+
+let tableVisible = false;
+function toggleTable() {
+  tableVisible = !tableVisible;
+  document.getElementById('tableContainer').classList.toggle('show', tableVisible);
+  document.querySelector('.toggle-table').textContent = tableVisible ? 'HIDE TABLE' : 'SHOW TABLE';
+}
+
+// Build table: two columns side by side (1-50 left, 51-100 right)
+function buildTable() {
+  const tbody = document.getElementById('tableBody');
+  for (let i = 1; i <= 50; i++) {
+    const j = i + 50;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td id="row-${i}">${i}</td><td>${fmt(XP[i])}</td>
+      <td id="row-${j}">${j}</td><td>${fmt(XP[j])}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+buildTable();
+</script>
+</body>
+    </html>
